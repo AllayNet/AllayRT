@@ -1,0 +1,47 @@
+site_name: AllayRT — Allay Runtime
+
+repo_url: https://github.com/AllayNet/AllayRT
+repo_name: AllayNet/AllayRT
+
+markdown_extensions:
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+theme:
+  name: material
+  # logo: assets/logo.png
+  # favicon: assets/fav.ico
+  custom_dir: docs/overrides
+
+  font:
+    text: Roboto
+    code: JetBrains Mono
+
+  palette:
+    # Light Mode
+    - scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+
+    # Dark Mode (default feeling)
+    - scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+  extra_css:
+  - stylesheets/extra.css
+
+  features:
+    - content.code.copy
+    - navigation.tabs
+    - navigation.sections
+
+nav:
+  - Quick Start: index.md
+  - Model Zoo: model_zoo/index.md
+
+
+
