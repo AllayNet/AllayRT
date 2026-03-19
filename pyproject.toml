@@ -1,0 +1,35 @@
+[project]
+name = "AllayRT"
+version = "26.3.1b1"
+description = "AllayRT is a lightweight AI inference engine designed to execute and optimize art models and applications."
+authors = [
+    { name = "AllayNet Developers", email = "allay@keemail.me" }
+]
+license = {file = "LICENSE"}
+readme = "README.md"
+requires-python = ">=3.11"
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Operating System :: OS Independent",
+]
+
+keywords = ["art", "AllayRT"]
+
+dependencies = [
+    "numpy",
+]
+
+[project.urls]
+Homepage = "https://AllayNet.github.io/AllayRT"
+Repository = "https://github.com/AllayNet/AllayRT"
+Documentation = "https://AllayNet.github.io/AllayRT"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
