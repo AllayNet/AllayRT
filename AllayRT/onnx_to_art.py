@@ -21,24 +21,35 @@ from AllayRT.model import ARTModel, save_art, ONNX_DTYPE_MAP
 #  Attribute helpers
 # ─────────────────────────────────────────────
 
+
 def _attr_value(attr):
     """Extract a Python value from an ONNX AttributeProto."""
     from onnx import AttributeProto  # type: ignore
+
     t = attr.type
-    if t == AttributeProto.FLOAT:      return float(attr.f)
-    if t == AttributeProto.INT:        return int(attr.i)
-    if t == AttributeProto.STRING:     return attr.s.decode("utf-8")
-    if t == AttributeProto.TENSOR:     return _tensor_to_numpy(attr.t).tolist()
-    if t == AttributeProto.FLOATS:     return list(attr.floats)
-    if t == AttributeProto.INTS:       return list(attr.ints)
-    if t == AttributeProto.STRINGS:    return [s.decode("utf-8") for s in attr.strings]
-    if t == AttributeProto.GRAPH:      return "<subgraph>"
+    if t == AttributeProto.FLOAT:
+        return float(attr.f)
+    if t == AttributeProto.INT:
+        return int(attr.i)
+    if t == AttributeProto.STRING:
+        return attr.s.decode("utf-8")
+    if t == AttributeProto.TENSOR:
+        return _tensor_to_numpy(attr.t).tolist()
+    if t == AttributeProto.FLOATS:
+        return list(attr.floats)
+    if t == AttributeProto.INTS:
+        return list(attr.ints)
+    if t == AttributeProto.STRINGS:
+        return [s.decode("utf-8") for s in attr.strings]
+    if t == AttributeProto.GRAPH:
+        return "<subgraph>"
     return None
 
 
 def _tensor_to_numpy(tensor) -> np.ndarray:
     """Convert an ONNX TensorProto to numpy array."""
     import onnx.numpy_helper as nph  # type: ignore
+
     return nph.to_array(tensor)
 
 
@@ -67,6 +78,7 @@ def _type_proto_info(type_proto) -> dict:
 #  Main converter
 # ─────────────────────────────────────────────
 
+
 def convert(onnx_path: str, art_path: str, verbose: bool = True) -> ARTModel:
     """
     Load an ONNX model and write it as a .art file.
@@ -85,8 +97,7 @@ def convert(onnx_path: str, art_path: str, verbose: bool = True) -> ARTModel:
         import onnx  # type: ignore
     except ImportError:
         raise ImportError(
-            "[AllayRT] 'onnx' package not found. Install it with:\n"
-            "    pip install onnx"
+            "[AllayRT] 'onnx' package not found. Install it with:\n    pip install onnx"
         )
 
     if verbose:
@@ -99,20 +110,17 @@ def convert(onnx_path: str, art_path: str, verbose: bool = True) -> ARTModel:
     art = ARTModel()
 
     # ── Metadata ──────────────────────────────
-    opset_ver = (
-        onnx_model.opset_import[0].version
-        if onnx_model.opset_import else 0
-    )
+    opset_ver = onnx_model.opset_import[0].version if onnx_model.opset_import else 0
     art.meta = {
-        "name":           onnx_model.graph.name or "unnamed",
-        "ir_version":     onnx_model.ir_version,
-        "opset_version":  opset_ver,
-        "producer_name":  onnx_model.producer_name,
+        "name": onnx_model.graph.name or "unnamed",
+        "ir_version": onnx_model.ir_version,
+        "opset_version": opset_ver,
+        "producer_name": onnx_model.producer_name,
         "producer_version": onnx_model.producer_version,
-        "domain":         onnx_model.domain,
-        "model_version":  onnx_model.model_version,
-        "doc_string":     onnx_model.doc_string,
-        "converted_by":   "AllayRT onnx_to_art v1.0",
+        "domain": onnx_model.domain,
+        "model_version": onnx_model.model_version,
+        "doc_string": onnx_model.doc_string,
+        "converted_by": "AllayRT onnx_to_art v1.0",
     }
 
     # ── Initializers (weights) ─────────────────
@@ -145,15 +153,15 @@ def convert(onnx_path: str, art_path: str, verbose: bool = True) -> ARTModel:
     for n in graph.node:
         node_dict = {
             "op_type": n.op_type,
-            "name":    n.name,
-            "domain":  n.domain,
-            "inputs":  list(n.input),
+            "name": n.name,
+            "domain": n.domain,
+            "inputs": list(n.input),
             "outputs": list(n.output),
-            "attrs":   {a.name: _attr_value(a) for a in n.attribute},
+            "attrs": {a.name: _attr_value(a) for a in n.attribute},
         }
         art.nodes.append(node_dict)
         if verbose:
-            ins  = ", ".join(n.input)
+            ins = ", ".join(n.input)
             outs = ", ".join(n.output)
             print(f"  node    {n.op_type:20s}  [{ins}]  ->  [{outs}]")
 
@@ -173,14 +181,16 @@ def convert(onnx_path: str, art_path: str, verbose: bool = True) -> ARTModel:
 #  CLI entry point
 # ─────────────────────────────────────────────
 
+
 def main():
     parser = argparse.ArgumentParser(
         description="AllayRT: Convert ONNX model → .art format"
     )
-    parser.add_argument("onnx_path",  help="Input .onnx model path")
-    parser.add_argument("art_path",   help="Output .art model path")
-    parser.add_argument("--quiet", "-q", action="store_true",
-                        help="Suppress verbose output")
+    parser.add_argument("onnx_path", help="Input .onnx model path")
+    parser.add_argument("art_path", help="Output .art model path")
+    parser.add_argument(
+        "--quiet", "-q", action="store_true", help="Suppress verbose output"
+    )
     args = parser.parse_args()
 
     convert(args.onnx_path, args.art_path, verbose=not args.quiet)

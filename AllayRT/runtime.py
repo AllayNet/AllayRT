@@ -1,11 +1,11 @@
 """
-allay_rt.py  —  AllayRT  (Allay Runtime)
+runtime.py  —  AllayRT  (Allay Runtime)
 =========================================
 A lightweight custom ML inference runtime.
 
 Quick start
 -----------
-    from allay_rt import AllayRT
+    from AllayRT import AllayRT
     import numpy as np
 
     art = AllayRT()
@@ -70,16 +70,17 @@ def register_backend(device: str, backend_fn):
 #  Benchmark result
 # ─────────────────────────────────────────────
 
+
 @dataclass
 class BenchmarkResult:
-    device:      str
-    n_runs:      int
-    mean_ms:     float
-    median_ms:   float
-    min_ms:      float
-    max_ms:      float
-    std_ms:      float
-    throughput:  float  # inferences/sec
+    device: str
+    n_runs: int
+    mean_ms: float
+    median_ms: float
+    min_ms: float
+    max_ms: float
+    std_ms: float
+    throughput: float  # inferences/sec
 
     def __str__(self):
         return (
@@ -95,6 +96,7 @@ class BenchmarkResult:
 #  Compiled model
 # ─────────────────────────────────────────────
 
+
 class CompiledModel:
     """
     A model compiled for a specific device, ready for inference.
@@ -104,28 +106,30 @@ class CompiledModel:
     """
 
     def __init__(self, model: ARTModel, device: str, verbose: bool = False):
-        self._model   = model
-        self._device  = device.upper()
+        self._model = model
+        self._device = device.upper()
         self._verbose = verbose
 
         # Pre-build IO maps
-        self._input_names  = [inp["name"] for inp in model.inputs]
+        self._input_names = [inp["name"] for inp in model.inputs]
         self._output_names = [out["name"] for out in model.outputs]
 
         # Resolve backend
         if self._device in _BACKEND_REGISTRY:
             self._backend = _BACKEND_REGISTRY[self._device]
         elif self._device == "CPU":
-            self._backend = None   # use built-in run_graph
+            self._backend = None  # use built-in run_graph
         else:
             raise ValueError(
                 f"[AllayRT] Unsupported device '{device}'. "
                 f"Available: {', '.join(SUPPORTED_DEVICES)}"
             )
 
-        print(f"[AllayRT] Compiled '{model.meta.get('name','model')}' "
-              f"on {self._device}  "
-              f"({len(model.nodes)} nodes, {len(model.tensors)} weight tensors)")
+        print(
+            f"[AllayRT] Compiled '{model.meta.get('name', 'model')}' "
+            f"on {self._device}  "
+            f"({len(model.nodes)} nodes, {len(model.tensors)} weight tensors)"
+        )
 
     # ── Properties ──────────────────────────
 
@@ -237,8 +241,7 @@ class CompiledModel:
         -------
         BenchmarkResult
         """
-        print(f"[AllayRT] Benchmarking on {self._device} "
-              f"(warmup={warmup}, n={n}) ...")
+        print(f"[AllayRT] Benchmarking on {self._device} (warmup={warmup}, n={n}) ...")
 
         for _ in range(warmup):
             self.run(inputs)
@@ -251,14 +254,14 @@ class CompiledModel:
 
         times = np.array(times_ms)
         result = BenchmarkResult(
-            device     = self._device,
-            n_runs     = n,
-            mean_ms    = float(times.mean()),
-            median_ms  = float(np.median(times)),
-            min_ms     = float(times.min()),
-            max_ms     = float(times.max()),
-            std_ms     = float(times.std()),
-            throughput = 1000.0 / float(times.mean()),
+            device=self._device,
+            n_runs=n,
+            mean_ms=float(times.mean()),
+            median_ms=float(np.median(times)),
+            min_ms=float(times.min()),
+            max_ms=float(times.max()),
+            std_ms=float(times.std()),
+            throughput=1000.0 / float(times.mean()),
         )
         print(f"[AllayRT] {result}")
         return result
@@ -266,7 +269,7 @@ class CompiledModel:
     def __repr__(self):
         return (
             f"<CompiledModel device={self._device} "
-            f"name={self._model.meta.get('name','?')} "
+            f"name={self._model.meta.get('name', '?')} "
             f"inputs={self._input_names} outputs={self._output_names}>"
         )
 
@@ -274,6 +277,7 @@ class CompiledModel:
 # ─────────────────────────────────────────────
 #  AllayRT  (main entry point)
 # ─────────────────────────────────────────────
+
 
 class AllayRT:
     """
